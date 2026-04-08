@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrevista · Asistente Administrativo · Clínica Veterinaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D1F1A;
+  --surface: #132820;
+  --surface2: #1A3529;
+  --border: #2A4A3A;
+  --border-light: #3A5A4A;
+  --green: #3D8B6E;
+  --green-bright: #52C496;
+  --gold: #D4A843;
+  --gold-dim: #8A6C28;
+  --text: #E8F0EC;
+  --text-muted: #7A9A8A;
+  --text-dim: #4A6A58;
+  --red: #E05555;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Outfit', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  padding: 64px 24px 48px; text-align: center;
+  background: linear-gradient(180deg, rgba(61,139,110,0.08) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hero-paw { font-size: 40px; margin-bottom: 20px; display: block; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.hero-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--green-bright); margin-bottom: 16px; }
+.hero h1 { font-family: var(--font-display); font-size: clamp(26px,5vw,46px); font-weight: 700; line-height: 1.15; color: var(--text); margin-bottom: 16px; }
+.hero h1 span { color: var(--gold); font-style: italic; }
+.hero-sub { font-size: 15px; color: var(--text-muted); max-width: 540px; margin: 0 auto 32px; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.htag { padding: 5px 14px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border-light); color: var(--text-muted); background: var(--surface); }
+
+/* ── PROGRESS ── */
+.prog-bar { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; gap: 14px; }
+.prog-track { flex: 1; height: 3px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-bright)); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+.prog-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+/* ── WRAP ── */
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+
+/* ── SECTION HEADER ── */
+.sec-head { display: flex; align-items: center; gap: 14px; margin: 44px 0 20px; }
+.sec-num { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border-light); color: var(--green-bright); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sec-title { font-family: var(--font-display); font-size: 18px; color: var(--text); }
+.sec-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── QUESTION CARD ── */
+.qcard { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px 24px 22px; margin-bottom: 16px; transition: border-color .25s, box-shadow .25s; }
+.qcard:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(61,139,110,0.10); }
+.qcard.err { border-color: var(--red); }
+.qmeta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.qnum { width: 24px; height: 24px; border-radius: 6px; background: rgba(61,139,110,0.15); color: var(--green-bright); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.qtag { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; background: rgba(212,168,67,0.10); color: var(--gold); border: 1px solid rgba(212,168,67,0.20); }
+.qtext { font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 14px; }
+.qhint { font-size: 12px; color: var(--text-dim); font-style: italic; margin-bottom: 12px; padding: 8px 12px; border-left: 2px solid var(--border-light); }
+.err-msg { color: var(--red); font-size: 12px; margin-top: 6px; display: none; }
+.qcard.err .err-msg { display: block; }
+
+textarea, input, select { width: 100%; font-family: var(--font-body); background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 12px 14px; font-size: 14px; outline: none; transition: border-color .2s; }
+textarea { resize: vertical; min-height: 108px; line-height: 1.7; }
+textarea:focus, input:focus, select:focus { border-color: var(--green); }
+textarea::placeholder, input::placeholder { color: var(--text-dim); }
+select { cursor: pointer; }
+select option { background: var(--surface); }
+.ccount { text-align: right; font-size: 11px; color: var(--text-dim); margin-top: 5px; }
+.ccount.hi { color: var(--gold); }
+
+/* ── INFO GRID ── */
+.igrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:560px){ .igrid { grid-template-columns: 1fr; } }
+.fgrp { display: flex; flex-direction: column; gap: 6px; }
+.fgrp label { font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--green-bright); }
+
+/* ── LIKERT ── */
+.lscale { display: flex; gap: 6px; }
+.lopt { flex: 1; }
+.lopt input { display: none; }
+.lopt label { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 11px; color: var(--text-muted); transition: all .2s; background: var(--bg); text-align: center; }
+.lopt label .em { font-size: 18px; }
+.lopt input:checked + label { background: rgba(61,139,110,0.18); border-color: var(--green); color: var(--green-bright); }
+
+/* ── SUBMIT ── */
+.submit-area { text-align: center; margin-top: 48px; }
+.submit-btn { background: var(--green); color: #fff; border: none; border-radius: 12px; padding: 16px 52px; font-family: var(--font-body); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s; box-shadow: 0 4px 24px rgba(61,139,110,0.35); }
+.submit-btn:hover { background: #2d6e57; transform: translateY(-2px); }
+.submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.submit-note { font-size: 12px; color: var(--text-dim); margin-top: 12px; }
+
+/* ── LOADING ── */
+#loading-screen { display: none; text-align: center; padding: 80px 24px; }
+.loader-ring { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--green-bright); animation: spin 1s linear infinite; margin: 0 auto 24px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading-screen h2 { font-family: var(--font-display); font-size: 24px; color: var(--text); margin-bottom: 10px; }
+#loading-screen p { color: var(--text-muted); font-size: 14px; }
+.loading-steps { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin-left: auto; margin-right: auto; }
+.lstep { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+.lstep .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-light); flex-shrink: 0; transition: background .3s; }
+.lstep.active .dot { background: var(--green-bright); animation: pulse 1s infinite; }
+.lstep.done .dot { background: var(--gold); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── THANK YOU ── */
+#thanks-screen { display: none; text-align: center; padding: 80px 24px; }
+.thanks-icon { font-size: 56px; margin-bottom: 24px; display: block; animation: float 3s ease-in-out infinite; }
+#thanks-screen h2 { font-family: var(--font-display); font-size: 32px; color: var(--text); margin-bottom: 14px; }
+#thanks-screen p { color: var(--text-muted); font-size: 15px; line-height: 1.8; max-width: 480px; margin: 0 auto; }
+
+/* ── ADMIN LOGIN ── */
+#admin-login { 
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+  z-index: 999; display: none;
+  align-items: center; justify-content: center;
+}
+#admin-login.open { display: flex; }
+.login-box { background: var(--surface); border: 1px solid var(--border-light); border-radius: 18px; padding: 40px 36px; max-width: 360px; width: 100%; text-align: center; }
+.login-box h2 { font-family: var(--font-display); font-size: 22px; margin-bottom: 8px; }
+.login-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.login-box input { margin-bottom: 14px; text-align: center; letter-spacing: 3px; font-size: 18px; }
+.login-btn { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 13px; font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s; margin-bottom: 10px; }
+.login-btn:hover { background: #2d6e57; }
+.login-cancel { background: none; border: none; color: var(--text-dim); font-size: 13px; cursor: pointer; font-family: var(--font-body); }
+.login-cancel:hover { color: var(--text-muted); }
+.login-err { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+/* ── ADMIN PANEL ── */
+#admin-panel { min-height: 100vh; }
+.admin-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.admin-header h1 { font-family: var(--font-display); font-size: 22px; }
+.admin-header-actions { display: flex; gap: 10px; }
+.admin-btn { padding: 8px 18px; border-radius: 8px; font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-light); background: var(--surface2); color: var(--text); transition: all .2s; }
+.admin-btn:hover { border-color: var(--green); color: var(--green-bright); }
+.admin-btn.danger { color: var(--red); }
+.admin-btn.danger:hover { border-color: var(--red); }
+
+.admin-wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 14px; margin-bottom: 32px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+.stat-val { font-family: var(--font-display); font-size: 36px; color: var(--green-bright); }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+.candidates-list { display: flex; flex-direction: column; gap: 14px; }
+.cand-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .2s; cursor: pointer; }
+.cand-card:hover { border-color: var(--border-light); }
+.cand-header { padding: 20px 24px; display: flex; align-items: center; gap: 16px; }
+.cand-score-badge { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.score-alto { background: rgba(82,196,150,0.15); color: var(--green-bright); border: 1px solid rgba(82,196,150,0.3); }
+.score-medio { background: rgba(212,168,67,0.12); color: var(--gold); border: 1px solid rgba(212,168,67,0.25); }
+.score-bajo { background: rgba(224,85,85,0.10); color: var(--red); border: 1px solid rgba(224,85,85,0.25); }
+.cand-info { flex: 1; }
+.cand-name { font-size: 16px; font-weight: 600; color: var(--text); }
+.cand-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.cand-verdict { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+.v-alto { background: rgba(82,196,150,0.12); color: var(--green-bright); }
+.v-medio { background: rgba(212,168,67,0.10); color: var(--gold); }
+.v-bajo { background: rgba(224,85,85,0.10); color: var(--red); }
+.cand-arrow { color: var(--text-dim); font-size: 18px; transition: transform .2s; }
+.cand-card:hover .cand-arrow { transform: translateX(4px); color: var(--text-muted); }
+
+.cand-detail { display: none; border-top: 1px solid var(--border); padding: 24px; background: var(--bg); }
+.cand-detail.open { display: block; }
+.detail-analysis { font-size: 13px; line-height: 1.9; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.detail-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+.empty-state { text-align: center; padding: 80px 24px; color: var(--text-muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+.empty-state h3 { font-family: var(--font-display); font-size: 22px; color: var(--text); margin-bottom: 8px; }
+
+/* ── FLOATING ADMIN BTN ── */
+.fab-admin { position: fixed; bottom: 24px; right: 24px; z-index: 90; background: var(--surface); border: 1px solid var(--border-light); border-radius: 50px; padding: 10px 18px; font-family: var(--font-body); font-size: 12px; color: var(--text-dim); cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+.fab-admin:hover { border-color: var(--green); color: var(--text-muted); }
+
+@media(max-width:600px){
+  .hero { padding: 44px 16px 36px; }
+  .wrap { padding: 28px 14px 60px; }
+  .qcard { padding: 20px 16px 18px; }
+  .lscale { gap: 4px; }
+  .lopt label { font-size: 10px; padding: 8px 2px; }
+  .admin-wrap { padding: 20px 14px; }
+  .cand-header { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     PANTALLA: CANDIDATO — FORM
+═════════════════════════════════ -->
+<div id="candidate-view">
+
+  <div class="hero">
+    <span class="hero-paw">🐾</span>
+    <p class="hero-eyebrow">Proceso de Selección 2025</p>
+    <h1>Asistente <span>Administrativo</span></h1>
+    <p class="hero-sub">Clínica Veterinaria de Especialidades — Evaluación integral de competencias, actitud y fit cultural.</p>
+    <div class="hero-tags">
+      <span class="htag">⏱ 35–45 minutos</span>
+      <span class="htag">📋 27 preguntas</span>
+      <span class="htag">🔒 Confidencial</span>
+    </div>
+  </div>
+
+  <div class="prog-bar">
+    <div class="prog-track"><div class="prog-fill" id="pFill"></div></div>
+    <span class="prog-label" id="pLabel">0 / 27</span>
+  </div>
+
+  <div class="wrap" id="form-wrap">
+
+    <!-- DATOS PERSONALES -->
+    <div class="sec-head"><div class="sec-num">👤</div><div class="sec-title">Datos del Candidato</div><div class="sec-line"></div></div>
+    <div class="qcard" id="ci">
+      <div class="igrid">
+        <div class="fgrp"><label>Nombre completo *</label><input id="nombre" placeholder="Nombre y apellidos" required></div>
+        <div class="fgrp"><label>Correo electrónico *</label><input id="email" type="email" placeholder="correo@email.com" required></div>
+        <div class="fgrp"><label>Teléfono *</label><input id="tel" type="tel" placeholder="+57 300 000 0000" required></div>
+        <div class="fgrp"><label>Nivel de estudios *</label>
+          <select id="estudios" required>
+            <option value="">Selecciona...</option>
+            <option>Bachiller</option><option>Técnico / Tecnólogo</option>
+            <option>Estudiante universitario</option><option>Profesional universitario</option><option>Posgrado</option>
+          </select>
+        </div>
+        <div class="fgrp"><label>Años exp. administrativa *</label>
+          <select id="expyr" required>
+            <option value="">Selecciona...</option>
+            <option>Menos de 1 año</option><option>1 año</option><option>2 años</option><option>Más de 2 años</option>
+          </select>
+        </div>
+        <div class="fgrp"><label>¿Experiencia en salud/veterinaria? *</label>
+          <select id="sector" required>
+            <option value="">Selecciona...</option>
+            <option>Sí, en clínica veterinaria</option><option>Sí, en salud humana</option>
+            <option>No, en otro sector</option><option>Sin experiencia previa</option>
+          </select>
+        </div>
+      </div>
+      <p class="err-msg">Completa todos los datos personales.</p>
+    </div>
+
+    <!-- BLOQUE 1 -->
+    <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">Experiencia y Perfil Profesional</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c1"><div class="qmeta"><div class="qnum">1</div><div class="qtag">Experiencia</div></div><p class="qtext">Cuéntame brevemente tu experiencia en cargos administrativos y cuáles eran tus responsabilidades principales.</p><p class="qhint">Menciona empresas, cargos y las tareas que realizabas de forma cotidiana.</p><textarea id="r1" maxlength="1400" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc1');prog()"></textarea><div class="ccount" id="cc1">0/1400</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c2"><div class="qmeta"><div class="qnum">2</div><div class="qtag">Motivación</div></div><p class="qtext">¿Qué te hace pensar que este cargo encaja contigo y no solo que puedes hacerlo?</p><p class="qhint">Queremos entender la diferencia entre poder hacer el trabajo y sentir que es el tuyo.</p><textarea id="r2" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc2');prog()"></textarea><div class="ccount" id="cc2">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c3"><div class="qmeta"><div class="qnum">3</div><div class="qtag">Autoconocimiento</div></div><p class="qtext">De todas tus funciones anteriores, ¿en cuáles consideras que tu desempeño fue más fuerte y en cuáles tuviste más curva de aprendizaje?</p><p class="qhint">Sé honesto/a. Buscamos autoconocimiento, no perfección.</p><textarea id="r3" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc3');prog()"></textarea><div class="ccount" id="cc3">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 2 -->
+    <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">Organización y Priorización</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c4"><div class="qmeta"><div class="qnum">4</div><div class="qtag">Conducta pasada</div></div><p class="qtext">Háblame de una ocasión en la que tuviste varias tareas urgentes al mismo tiempo. ¿Cómo decidiste por dónde empezar?</p><p class="qhint">Usa el método STAR: Situación → Tarea → Acción → Resultado.</p><textarea id="r4" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc4');prog()"></textarea><div class="ccount" id="cc4">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c5"><div class="qmeta"><div class="qnum">5</div><div class="qtag">Método de trabajo</div></div><p class="qtext">Cuando manejas agenda, llamadas, correos, archivos y requerimientos de varias personas, ¿qué método usas para no perder control?</p><p class="qhint">Describe tu sistema personal de organización: herramientas, rutinas, listas, etc.</p><textarea id="r5" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc5');prog()"></textarea><div class="ccount" id="cc5">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c6"><div class="qmeta"><div class="qnum">6</div><div class="qtag">Manejo de errores</div></div><p class="qtext">Dame un ejemplo de un error administrativo que hayas cometido. ¿Qué pasó y qué hiciste para corregirlo y evitar que se repitiera?</p><p class="qhint">No buscamos perfección — evaluamos responsabilidad y capacidad de aprendizaje.</p><textarea id="r6" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc6');prog()"></textarea><div class="ccount" id="cc6">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c7"><div class="qmeta"><div class="qnum">7</div><div class="qtag">Situacional</div></div><p class="qtext">Son las 8:00 a.m. El teléfono suena, hay tres personas en recepción y un médico pide urgente la historia clínica de un paciente en intervención. ¿Cómo manejas los próximos 5 minutos?</p><p class="qhint">No hay una sola respuesta correcta. Queremos ver tu proceso mental bajo presión.</p><textarea id="r7" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc7');prog()"></textarea><div class="ccount" id="cc7">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 3 -->
+    <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">Comunicación y Servicio al Cliente</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c8"><div class="qmeta"><div class="qnum">8</div><div class="qtag">Conducta pasada</div></div><p class="qtext">¿Cómo manejas una llamada, mensaje o visita de una persona molesta, insistente o poco clara?</p><p class="qhint">En clínicas veterinarias los dueños de mascotas frecuentemente llegan muy alterados. Cuéntanos cómo gestionas esas situaciones.</p><textarea id="r8" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc8');prog()"></textarea><div class="ccount" id="cc8">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c9"><div class="qmeta"><div class="qnum">9</div><div class="qtag">Comunicación escrita</div></div><p class="qtext">Cuéntame una situación en la que tuviste que redactar un mensaje importante, delicado o formal. ¿Cómo te aseguraste de que fuera claro y profesional?</p><p class="qhint">Puede ser un correo, carta, comunicado interno o mensaje a un cliente.</p><textarea id="r9" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc9');prog()"></textarea><div class="ccount" id="cc9">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c10"><div class="qmeta"><div class="qnum">10</div><div class="qtag">Criterio</div></div><p class="qtext">¿Qué haces cuando una persona te da una instrucción ambigua o incompleta?</p><p class="qhint">Describe tu proceso para aclarar sin parecer cuestionador/a ni hacer suposiciones peligrosas.</p><textarea id="r10" maxlength="900" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc10');prog()"></textarea><div class="ccount" id="cc10">0/900</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 4 -->
+    <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">Seguimiento, Orden y Detalle</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c11"><div class="qmeta"><div class="qnum">11</div><div class="qtag">Método</div></div><p class="qtext">Explícame cómo haces seguimiento a pendientes para que no se queden tareas abiertas.</p><p class="qhint">¿Usas listas, recordatorios, calendarios, tableros? Describe tu sistema real.</p><textarea id="r11" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc11');prog()"></textarea><div class="ccount" id="cc11">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c12"><div class="qmeta"><div class="qnum">12</div><div class="qtag">Control de calidad</div></div><p class="qtext">¿Qué controles usas para evitar errores en datos, documentos, pagos, reportes o agendamientos?</p><p class="qhint">Menciona verificaciones, revisiones o procesos de doble chequeo que apliques.</p><textarea id="r12" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc12');prog()"></textarea><div class="ccount" id="cc12">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c13"><div class="qmeta"><div class="qnum">13</div><div class="qtag">Conducta pasada</div></div><p class="qtext">Dame un ejemplo de una situación donde tu orden o control documental haya evitado un problema.</p><p class="qhint">Cuéntanos qué hubiera pasado si no hubieras sido tan cuidadoso/a.</p><textarea id="r13" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc13');prog()"></textarea><div class="ccount" id="cc13">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 5 -->
+    <div class="sec-head"><div class="sec-num">5</div><div class="sec-title">Herramientas Digitales</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c14"><div class="qmeta"><div class="qnum">14</div><div class="qtag">Técnica</div></div><p class="qtext">¿Qué herramientas dominas realmente? Dame ejemplos de uso real, no solo nombres.</p><p class="qhint">Ej: "En Excel hacía tablas dinámicas para control de inventario mensual"</p><textarea id="r14" maxlength="1400" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc14');prog()"></textarea><div class="ccount" id="cc14">0/1400</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <div class="qcard" id="c15">
+      <div class="qmeta"><div class="qnum">15</div><div class="qtag">Autoevaluación</div></div>
+      <p class="qtext">Autoevalúa tu nivel en cada herramienta:</p>
+      <div style="display:flex;flex-direction:column;gap:18px;margin-top:16px">
+        <div><p style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Excel / Google Sheets</p><div class="lscale"><div class="lopt"><input type="radio" name="l_excel" id="le1" value="1"><label for="le1"><span class="em">😟</span>Básico</label></div><div class="lopt"><input type="radio" name="l_excel" id="le2" value="2"><label for="le2"><span class="em">🙂</span>Regular</label></div><div class="lopt"><input type="radio" name="l_excel" id="le3" value="3"><label for="le3"><span class="em">😊</span>Bueno</label></div><div class="lopt"><input type="radio" name="l_excel" id="le4" value="4"><label for="le4"><span class="em">😄</span>Avanzado</label></div><div class="lopt"><input type="radio" name="l_excel" id="le5" value="5"><label for="le5"><span class="em">🚀</span>Experto</label></div></div></div>
+        <div><p style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Word / Documentos digitales</p><div class="lscale"><div class="lopt"><input type="radio" name="l_word" id="lw1" value="1"><label for="lw1"><span class="em">😟</span>Básico</label></div><div class="lopt"><input type="radio" name="l_word" id="lw2" value="2"><label for="lw2"><span class="em">🙂</span>Regular</label></div><div class="lopt"><input type="radio" name="l_word" id="lw3" value="3"><label for="lw3"><span class="em">😊</span>Bueno</label></div><div class="lopt"><input type="radio" name="l_word" id="lw4" value="4"><label for="lw4"><span class="em">😄</span>Avanzado</label></div><div class="lopt"><input type="radio" name="l_word" id="lw5" value="5"><label for="lw5"><span class="em">🚀</span>Experto</label></div></div></div>
+        <div><p style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Correo y agenda digital</p><div class="lscale"><div class="lopt"><input type="radio" name="l_email" id="lm1" value="1"><label for="lm1"><span class="em">😟</span>Básico</label></div><div class="lopt"><input type="radio" name="l_email" id="lm2" value="2"><label for="lm2"><span class="em">🙂</span>Regular</label></div><div class="lopt"><input type="radio" name="l_email" id="lm3" value="3"><label for="lm3"><span class="em">😊</span>Bueno</label></div><div class="lopt"><input type="radio" name="l_email" id="lm4" value="4"><label for="lm4"><span class="em">😄</span>Avanzado</label></div><div class="lopt"><input type="radio" name="l_email" id="lm5" value="5"><label for="lm5"><span class="em">🚀</span>Experto</label></div></div></div>
+        <div><p style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Software de gestión / ERP</p><div class="lscale"><div class="lopt"><input type="radio" name="l_erp" id="lp1" value="1"><label for="lp1"><span class="em">😟</span>Ninguno</label></div><div class="lopt"><input type="radio" name="l_erp" id="lp2" value="2"><label for="lp2"><span class="em">🙂</span>Básico</label></div><div class="lopt"><input type="radio" name="l_erp" id="lp3" value="3"><label for="lp3"><span class="em">😊</span>Intermedio</label></div><div class="lopt"><input type="radio" name="l_erp" id="lp4" value="4"><label for="lp4"><span class="em">😄</span>Bueno</label></div><div class="lopt"><input type="radio" name="l_erp" id="lp5" value="5"><label for="lp5"><span class="em">🚀</span>Avanzado</label></div></div></div>
+      </div>
+      <p class="err-msg">Evalúa todas las herramientas.</p>
+    </div>
+
+    <div class="qcard" id="c16"><div class="qmeta"><div class="qnum">16</div><div class="qtag">Autonomía</div></div><p class="qtext">¿Qué tipo de reportes o documentos has elaborado y con qué nivel de autonomía?</p><p class="qhint">¿Informes, reportes de caja, actas, presentaciones? ¿Los hacías solo/a o con supervisión?</p><textarea id="r16" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc16');prog()"></textarea><div class="ccount" id="cc16">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 6 -->
+    <div class="sec-head"><div class="sec-num">6</div><div class="sec-title">Confidencialidad, Criterio y Ética</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c17"><div class="qmeta"><div class="qnum">17</div><div class="qtag">Ética</div></div><p class="qtext">En un cargo administrativo muchas veces se accede a información sensible. Cuéntame cómo manejas la confidencialidad.</p><p class="qhint">¿Qué tipo de información has manejado? ¿Qué principios aplicas?</p><textarea id="r17" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc17');prog()"></textarea><div class="ccount" id="cc17">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c18"><div class="qmeta"><div class="qnum">18</div><div class="qtag">Dilema ético</div></div><p class="qtext">¿Qué harías si un compañero te pide información de un proceso, paciente, cliente, pago o documento que no está autorizado a ver?</p><p class="qhint">Queremos conocer tu criterio real, no la respuesta "correcta".</p><textarea id="r18" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc18');prog()"></textarea><div class="ccount" id="cc18">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 7 -->
+    <div class="sec-head"><div class="sec-num">7</div><div class="sec-title">Presión, Adaptación y Actitud</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c19"><div class="qmeta"><div class="qnum">19</div><div class="qtag">Resiliencia</div></div><p class="qtext">Háblame de una situación de alta presión en la que te mantuviste funcional y resolutivo/a.</p><p class="qhint">¿Qué pasaba, cómo te afectó internamente y qué hiciste para seguir operando bien?</p><textarea id="r19" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc19');prog()"></textarea><div class="ccount" id="cc19">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c20"><div class="qmeta"><div class="qnum">20</div><div class="qtag">Flexibilidad</div></div><p class="qtext">¿Cómo reaccionas cuando cambian prioridades, te corrigen o te piden hacer algo fuera de tu rutina?</p><p class="qhint">Sé honesto/a sobre cómo te sientes inicialmente y luego cómo respondes.</p><textarea id="r20" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc20');prog()"></textarea><div class="ccount" id="cc20">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c21"><div class="qmeta"><div class="qnum">21</div><div class="qtag">Estilo de trabajo</div></div><p class="qtext">¿Qué tipo de jefe o equipo te permite rendir mejor y con cuál te cuesta más trabajar?</p><p class="qhint">No hay respuesta correcta — buscamos compatibilidad y autoconocimiento.</p><textarea id="r21" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc21');prog()"></textarea><div class="ccount" id="cc21">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+
+    <!-- BLOQUE 8 -->
+    <div class="sec-head"><div class="sec-num">8</div><div class="sec-title">Cierre y Motivación Real</div><div class="sec-line"></div></div>
+    <div class="qcard" id="c22"><div class="qmeta"><div class="qnum">22</div><div class="qtag">Historial laboral</div></div><p class="qtext">¿Por qué dejaste tus trabajos anteriores o por qué quieres cambiar de empleo?</p><p class="qhint">Sé directo/a. No necesitas adornar la respuesta.</p><textarea id="r22" maxlength="1000" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc22');prog()"></textarea><div class="ccount" id="cc22">0/1000</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c23"><div class="qmeta"><div class="qnum">23</div><div class="qtag">Expectativas</div></div><p class="qtext">¿Qué esperas encontrar en esta empresa y qué espera esta empresa encontrar en ti?</p><p class="qhint">La segunda parte es igual de importante que la primera.</p><textarea id="r23" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc23');prog()"></textarea><div class="ccount" id="cc23">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c24"><div class="qmeta"><div class="qnum">24</div><div class="qtag">Plan de arranque</div></div><p class="qtext">Si te contratamos, ¿qué crees que necesitarías dominar en las primeras dos semanas para empezar bien?</p><p class="qhint">¿Qué aprenderías, a quiénes observarías, qué preguntas harías?</p><textarea id="r24" maxlength="1200" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc24');prog()"></textarea><div class="ccount" id="cc24">0/1200</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c25"><div class="qmeta"><div class="qnum">25</div><div class="qtag">Conexión con el sector</div></div><p class="qtext">¿Por qué te interesa trabajar en una clínica veterinaria de especialidades? ¿Tienes alguna conexión con el bienestar animal?</p><p class="qhint">¿Tienes mascotas? ¿Alguna experiencia personal que te motive?</p><textarea id="r25" maxlength="900" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc25');prog()"></textarea><div class="ccount" id="cc25">0/900</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c26"><div class="qmeta"><div class="qnum">26</div><div class="qtag">Proyección</div></div><p class="qtext">¿Cómo te ves profesionalmente en los próximos 2 años si haces parte de nuestro equipo?</p><p class="qhint">¿Qué esperas aprender, lograr o desarrollar?</p><textarea id="r26" maxlength="900" placeholder="Escribe tu respuesta..." oninput="cc(this,'cc26');prog()"></textarea><div class="ccount" id="cc26">0/900</div><p class="err-msg">Respuesta obligatoria.</p></div>
+    <div class="qcard" id="c27"><div class="qmeta"><div class="qnum">27</div><div class="qtag">Espacio libre</div></div><p class="qtext">¿Hay algo sobre ti que consideres importante y que las preguntas anteriores no te permitieron mostrar?</p><p class="qhint">Opcional — úsalo si lo necesitas.</p><textarea id="r27" maxlength="900" placeholder="Opcional..." oninput="cc(this,'cc27');prog()"></textarea><div class="ccount" id="cc27">0/900</div></div>
+
+    <div class="submit-area">
+      <button class="submit-btn" id="submitBtn" onclick="doSubmit()">Enviar entrevista →</button>
+      <p class="submit-note">Tus respuestas serán revisadas confidencialmente por el equipo de selección.</p>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="wrap" id="loading-screen">
+    <div class="loader-ring"></div>
+    <h2>Procesando tu entrevista…</h2>
+    <p>Estamos registrando tus respuestas. Un momento.</p>
+    <div class="loading-steps">
+      <div class="lstep active" id="ls1"><div class="dot"></div>Recibiendo respuestas</div>
+      <div class="lstep" id="ls2"><div class="dot"></div>Generando análisis de perfil</div>
+      <div class="lstep" id="ls3"><div class="dot"></div>Guardando en el sistema</div>
+    </div>
+  </div>
+
+  <!-- GRACIAS -->
+  <div class="wrap" id="thanks-screen">
+    <span class="thanks-icon">🐾</span>
+    <h2>¡Entrevista enviada con éxito!</h2>
+    <p>Gracias por tomarte el tiempo de responder con detalle.<br><br>El equipo de Talento Humano revisará tu perfil y se comunicará contigo en los próximos días hábiles.<br><br><strong>No es necesario que hagas ningún seguimiento adicional.</strong></p>
+  </div>
+
+</div><!-- /candidate-view -->
+
+<!-- ════════════════════════════════
+     PANEL ADMINISTRADOR
+═════════════════════════════════ -->
+<div id="admin-panel" style="display:none">
+  <div class="admin-header">
+    <h1>🐾 Panel de Selección — Asistente Administrativo</h1>
+    <div class="admin-header-actions">
+      <button class="admin-btn" onclick="exportAll()">📥 Exportar todo</button>
+      <button class="admin-btn danger" onclick="clearAll()">🗑 Limpiar datos</button>
+      <button class="admin-btn" onclick="logOut()">🔒 Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="admin-wrap">
+    <div class="admin-stats">
+      <div class="stat-card"><div class="stat-val" id="st-total">0</div><div class="stat-label">Total candidatos</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-alto" style="color:var(--green-bright)">0</div><div class="stat-label">Alto potencial</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-medio" style="color:var(--gold)">0</div><div class="stat-label">Potencial medio</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-bajo" style="color:var(--red)">0</div><div class="stat-label">No apto</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-avg">—</div><div class="stat-label">Promedio score</div></div>
+    </div>
+    <div class="candidates-list" id="candidatesList"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     LOGIN MODAL
+═════════════════════════════════ -->
+<div id="admin-login">
+  <div class="login-box">
+    <div style="font-size:32px;margin-bottom:12px">🔐</div>
+    <h2>Acceso Administrador</h2>
+    <p>Ingresa la contraseña para ver los análisis de candidatos</p>
+    <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="login-btn" onclick="checkLogin()">Ingresar</button>
+    <button class="login-cancel" onclick="closeLogin()">Cancelar</button>
+    <p class="login-err" id="loginErr">Contraseña incorrecta</p>
+  </div>
+</div>
+
+<!-- FAB admin (visible solo en vista candidato) -->
+<button class="fab-admin" id="fabAdmin" onclick="openLogin()">🔐 Admin</button>
+
+<script>
+// ══════════════════════════════════════
+// CONFIGURACIÓN — cambia aquí la clave
+// ══════════════════════════════════════
+const ADMIN_PASSWORD = 'clinica2025';
+const STORAGE_KEY = 'vet_candidatos_v2';
+
+// ── HELPERS ──
+function cc(el, cid) {
+  const m = parseInt(el.getAttribute('maxlength'));
+  const l = el.value.length;
+  const c = document.getElementById(cid);
+  c.textContent = `${l}/${m}`;
+  c.classList.toggle('hi', l > m * .88);
+}
+
+function prog() {
+  const ids = ['r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14','r16','r17','r18','r19','r20','r21','r22','r23','r24','r25','r26'];
+  let done = 0;
+  ids.forEach(id => { if ((document.getElementById(id)?.value||'').trim().length > 20) done++; });
+  const iok = ['nombre','email','tel','estudios','expyr','sector'].every(id => (document.getElementById(id)?.value||'').trim() !== '');
+  if(iok) done++;
+  const lok = ['l_excel','l_word','l_email','l_erp'].every(n => document.querySelector(`input[name="${n}"]:checked`));
+  if(lok) done++;
+  document.getElementById('pFill').style.width = Math.round(done/27*100)+'%';
+  document.getElementById('pLabel').textContent = `${done} / 27`;
+}
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', prog));
+
+// ── STORAGE ──
+function loadCandidates() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveCandidates(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+// ── VALIDATION ──
+function validate() {
+  let ok = true;
+  const iok = ['nombre','email','tel','estudios','expyr','sector'].every(id => (document.getElementById(id)?.value||'').trim() !== '');
+  document.getElementById('ci').classList.toggle('err', !iok);
+  if(!iok) ok = false;
+  ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','16','17','18','19','20','21','22','23','24','25','26'].forEach(n => {
+    const val = (document.getElementById('r'+n)?.value||'').trim();
+    const good = val.length >= 20;
+    document.getElementById('c'+n).classList.toggle('err', !good);
+    if(!good) ok = false;
+  });
+  const lok = ['l_excel','l_word','l_email','l_erp'].every(n => document.querySelector(`input[name="${n}"]:checked`));
+  document.getElementById('c15').classList.toggle('err', !lok);
+  if(!lok) ok = false;
+  return ok;
+}
+
+function getLikert(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  const map = {1:'Básico(1/5)',2:'Regular(2/5)',3:'Bueno(3/5)',4:'Avanzado(4/5)',5:'Experto(5/5)'};
+  return el ? map[el.value] : 'No respondido';
+}
+
+function collect() {
+  return {
+    nombre: document.getElementById('nombre').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    tel: document.getElementById('tel').value.trim(),
+    estudios: document.getElementById('estudios').value,
+    expyr: document.getElementById('expyr').value,
+    sector: document.getElementById('sector').value,
+    r1:document.getElementById('r1').value.trim(), r2:document.getElementById('r2').value.trim(),
+    r3:document.getElementById('r3').value.trim(), r4:document.getElementById('r4').value.trim(),
+    r5:document.getElementById('r5').value.trim(), r6:document.getElementById('r6').value.trim(),
+    r7:document.getElementById('r7').value.trim(), r8:document.getElementById('r8').value.trim(),
+    r9:document.getElementById('r9').value.trim(), r10:document.getElementById('r10').value.trim(),
+    r11:document.getElementById('r11').value.trim(), r12:document.getElementById('r12').value.trim(),
+    r13:document.getElementById('r13').value.trim(), r14:document.getElementById('r14').value.trim(),
+    l_excel:getLikert('l_excel'), l_word:getLikert('l_word'),
+    l_email:getLikert('l_email'), l_erp:getLikert('l_erp'),
+    r16:document.getElementById('r16').value.trim(), r17:document.getElementById('r17').value.trim(),
+    r18:document.getElementById('r18').value.trim(), r19:document.getElementById('r19').value.trim(),
+    r20:document.getElementById('r20').value.trim(), r21:document.getElementById('r21').value.trim(),
+    r22:document.getElementById('r22').value.trim(), r23:document.getElementById('r23').value.trim(),
+    r24:document.getElementById('r24').value.trim(), r25:document.getElementById('r25').value.trim(),
+    r26:document.getElementById('r26').value.trim(), r27:(document.getElementById('r27').value||'').trim()
+  };
+}
+
+function buildPrompt(d) {
+  return `Eres un experto en psicología organizacional y selección de talento humano. Analiza esta entrevista para el cargo de ASISTENTE ADMINISTRATIVO en una CLÍNICA VETERINARIA DE ESPECIALIDADES.
+
+PERFIL REQUERIDO: 1-2 años de experiencia, competencias clave: organización/gestión documental, atención al cliente, herramientas digitales, trabajo en equipo y adaptabilidad. Ambiente de salud de alta exigencia con dueños de mascotas emocionalmente vulnerables.
+
+CANDIDATO: ${d.nombre} | ${d.estudios} | Exp: ${d.expyr} | Sector previo: ${d.sector}
+
+RESPUESTAS:
+[Experiencia] P1: ${d.r1} | P2: ${d.r2} | P3: ${d.r3}
+[Organización] P4: ${d.r4} | P5: ${d.r5} | P6: ${d.r6} | P7: ${d.r7}
+[Comunicación] P8: ${d.r8} | P9: ${d.r9} | P10: ${d.r10}
+[Seguimiento] P11: ${d.r11} | P12: ${d.r12} | P13: ${d.r13}
+[Herramientas] P14: ${d.r14} | Excel:${d.l_excel} | Word:${d.l_word} | Correo:${d.l_email} | ERP:${d.l_erp} | P16: ${d.r16}
+[Ética] P17: ${d.r17} | P18: ${d.r18}
+[Presión] P19: ${d.r19} | P20: ${d.r20} | P21: ${d.r21}
+[Cierre] P22: ${d.r22} | P23: ${d.r23} | P24: ${d.r24} | P25: ${d.r25} | P26: ${d.r26}
+[Adicional] ${d.r27||'Sin respuesta adicional'}
+
+GENERA el informe con estas secciones EXACTAS:
+
+PUNTUACIÓN: [número del 0 al 100]
+VEREDICTO: [ALTO POTENCIAL / POTENCIAL MEDIO / PERFIL NO APTO]
+
+RESUMEN EJECUTIVO
+[3-4 líneas que sinteticen quién es este candidato y su nivel de ajuste al cargo]
+
+ANÁLISIS POR COMPETENCIA
+• Organización y gestión documental: [evaluación con evidencia de sus respuestas]
+• Atención al cliente y comunicación: [evaluación con evidencia]
+• Herramientas digitales: [evaluación con evidencia]
+• Trabajo en equipo y adaptabilidad: [evaluación con evidencia]
+• Ética y criterio profesional: [evaluación con evidencia]
+• Manejo de presión y resiliencia: [evaluación con evidencia]
+
+SEÑALES POSITIVAS DESTACADAS
+[3-5 aspectos fuertes con cita de respuesta]
+
+ALERTAS O ÁREAS DE DESARROLLO
+[aspectos a validar o riesgos concretos]
+
+FIT CULTURAL CON CLÍNICA VETERINARIA
+[¿hay conexión real con el sector? ¿motivación genuina?]
+
+PREGUNTAS PARA SEGUNDA ENTREVISTA
+[2-3 preguntas específicas para profundizar en este candidato]
+
+RECOMENDACIÓN FINAL: [CONTRATAR / SEGUNDA ENTREVISTA / NO CONTINUAR]
+[Justificación de 2-3 líneas]
+
+Escribe en español, tono profesional y directo. Cita fragmentos reales de sus respuestas. Sé honesto aunque el perfil sea débil.`;
+}
+
+// ── LOADING STEPS ──
+function animateSteps() {
+  const steps = ['ls1','ls2','ls3'];
+  const delays = [0, 4000, 10000];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      steps.forEach(s => document.getElementById(s)?.classList.remove('active'));
+      if(i > 0) document.getElementById(steps[i-1])?.classList.add('done');
+      document.getElementById(id)?.classList.add('active');
+    }, delays[i]);
+  });
+}
+
+// ── SUBMIT ──
+async function doSubmit() {
+  if(!validate()) {
+    document.querySelector('.err')?.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  const d = collect();
+  document.getElementById('form-wrap').style.display = 'none';
+  document.getElementById('loading-screen').style.display = 'block';
+  animateSteps();
+  window.scrollTo(0,0);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: buildPrompt(d) }]
+      })
+    });
+    const data = await res.json();
+    const analysis = data.content?.map(b => b.text||'').join('') || 'Error generando análisis.';
+
+    const scoreMatch = analysis.match(/PUNTUACI[ÓO]N[:\s]+(\d+)/i);
+    const score = scoreMatch ? Math.min(100, parseInt(scoreMatch[1])) : 60;
+    const verdictMatch = analysis.match(/VEREDICTO[:\s]+([^\n]+)/i);
+    const verdict = verdictMatch ? verdictMatch[1].trim() : 'POTENCIAL MEDIO';
+
+    // Guardar en localStorage
+    const candidates = loadCandidates();
+    candidates.unshift({
+      id: Date.now(),
+      fecha: new Date().toLocaleString('es-CO'),
+      nombre: d.nombre,
+      email: d.email,
+      tel: d.tel,
+      estudios: d.estudios,
+      expyr: d.expyr,
+      sector: d.sector,
+      score,
+      verdict,
+      analysis
+    });
+    saveCandidates(candidates);
+
+  } catch(e) {
+    // Guardar igual aunque falle la IA, con nota de error
+    const candidates = loadCandidates();
+    candidates.unshift({
+      id: Date.now(),
+      fecha: new Date().toLocaleString('es-CO'),
+      nombre: d.nombre,
+      email: d.email,
+      tel: d.tel,
+      estudios: d.estudios,
+      expyr: d.expyr,
+      sector: d.sector,
+      score: 0,
+      verdict: 'ERROR — Reintentar',
+      analysis: 'Error de conexión al generar análisis: ' + e.message + '\n\nRespuestas guardadas. Recarga el panel admin para reintentar el análisis manualmente si es necesario.'
+    });
+    saveCandidates(candidates);
+  }
+
+  // Mostrar pantalla de gracias (sin análisis)
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('thanks-screen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ══════════════════════
+// ADMIN
+// ══════════════════════
+function openLogin() {
+  document.getElementById('admin-login').classList.add('open');
+  document.getElementById('adminPass').focus();
+  document.getElementById('loginErr').style.display = 'none';
+  document.getElementById('adminPass').value = '';
+}
+function closeLogin() {
+  document.getElementById('admin-login').classList.remove('open');
+}
+function checkLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if(pass === ADMIN_PASSWORD) {
+    closeLogin();
+    showAdminPanel();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminPass').focus();
+  }
+}
+function logOut() {
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('candidate-view').style.display = 'block';
+  document.getElementById('fabAdmin').style.display = 'flex';
+}
+
+function showAdminPanel() {
+  document.getElementById('candidate-view').style.display = 'none';
+  document.getElementById('fabAdmin').style.display = 'none';
+  document.getElementById('admin-panel').style.display = 'block';
+  renderAdminPanel();
+  window.scrollTo(0,0);
+}
+
+function renderAdminPanel() {
+  const candidates = loadCandidates();
+  // stats
+  const total = candidates.length;
+  const alto = candidates.filter(c => c.score >= 75).length;
+  const medio = candidates.filter(c => c.score >= 55 && c.score < 75).length;
+  const bajo = candidates.filter(c => c.score < 55 && c.score > 0).length;
+  const avg = total > 0 ? Math.round(candidates.filter(c=>c.score>0).reduce((a,b) => a + b.score, 0) / candidates.filter(c=>c.score>0).length) : 0;
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-alto').textContent = alto;
+  document.getElementById('st-medio').textContent = medio;
+  document.getElementById('st-bajo').textContent = bajo;
+  document.getElementById('st-avg').textContent = avg || '—';
+
+  const list = document.getElementById('candidatesList');
+  if(total === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="icon">📭</span><h3>Aún no hay candidatos</h3><p>Cuando los candidatos completen la entrevista, sus análisis aparecerán aquí.</p></div>`;
+    return;
+  }
+
+  // Sort by score desc
+  const sorted = [...candidates].sort((a,b) => b.score - a.score);
+
+  list.innerHTML = sorted.map((c, i) => {
+    const sc = c.score;
+    const scClass = sc >= 75 ? 'score-alto' : sc >= 55 ? 'score-medio' : 'score-bajo';
+    const vClass = sc >= 75 ? 'v-alto' : sc >= 55 ? 'v-medio' : 'v-bajo';
+    const medal = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : '';
+    return `
+    <div class="cand-card" onclick="toggleDetail('detail-${c.id}', this)">
+      <div class="cand-header">
+        <div class="cand-score-badge ${scClass}">${sc > 0 ? sc : '?'}</div>
+        <div class="cand-info">
+          <div class="cand-name">${medal}${c.nombre}</div>
+          <div class="cand-meta">${c.estudios} · ${c.expyr} · ${c.sector} · ${c.fecha}</div>
+        </div>
+        <span class="cand-verdict ${vClass}">${c.verdict}</span>
+        <span class="cand-arrow">›</span>
+      </div>
+      <div class="cand-detail" id="detail-${c.id}">
+        <div class="detail-analysis">${c.analysis}</div>
+        <div class="detail-actions">
+          <button class="admin-btn" onclick="event.stopPropagation();copyOne('${c.id}')">📋 Copiar análisis</button>
+          <button class="admin-btn danger" onclick="event.stopPropagation();deleteOne('${c.id}')">🗑 Eliminar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDetail(id, card) {
+  const detail = document.getElementById(id);
+  detail.classList.toggle('open');
+}
+
+function copyOne(id) {
+  const c = loadCandidates().find(x => x.id == id);
+  if(!c) return;
+  navigator.clipboard.writeText(`ANÁLISIS — ${c.nombre}\nFecha: ${c.fecha}\nScore: ${c.score}/100\nVeredicto: ${c.verdict}\n\n${c.analysis}`);
+  alert('✅ Análisis copiado al portapapeles');
+}
+
+function deleteOne(id) {
+  if(!confirm('¿Eliminar este candidato?')) return;
+  const arr = loadCandidates().filter(x => x.id != id);
+  saveCandidates(arr);
+  renderAdminPanel();
+}
+
+function clearAll() {
+  if(!confirm('¿Eliminar TODOS los candidatos? Esta acción no se puede deshacer.')) return;
+  saveCandidates([]);
+  renderAdminPanel();
+}
+
+function exportAll() {
+  const candidates = loadCandidates();
+  if(!candidates.length) { alert('No hay candidatos para exportar.'); return; }
+  const sorted = [...candidates].sort((a,b) => b.score - a.score);
+  const text = sorted.map((c,i) => 
+    `${'═'.repeat(60)}\n#${i+1} — ${c.nombre} | Score: ${c.score}/100 | ${c.verdict}\nFecha: ${c.fecha} | ${c.estudios} | ${c.expyr}\n${'─'.repeat(60)}\n${c.analysis}\n`
+  ).join('\n');
+  const blob = new Blob([`INFORME DE SELECCIÓN — ASISTENTE ADMINISTRATIVO\nClínica Veterinaria de Especialidades\nGenerado: ${new Date().toLocaleString('es-CO')}\nTotal candidatos: ${candidates.length}\n\n${text}`], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `seleccion_asistente_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+</script>
+</body>
+</html>
